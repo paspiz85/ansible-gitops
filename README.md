@@ -18,6 +18,8 @@ Per aggiornare:
 bash <(curl -fsSL -H 'Cache-Control: no-cache, no-store, must-revalidate' -H 'Pragma: no-cache' https://raw.githubusercontent.com/paspiz85/ansible-gitops/main/install.sh) -s
 ```
 
+La chiave SSH per git viene generata in `~ansible/.ssh/id_ed25519_ansible_gitops`, cioè nella home reale dell'utente `ansible`: `/var/lib/ansible-gitops` se lo crea l'installatore, la home che ha già se l'utente esiste (es. `/home/ansible`). Se la chiave indicata in `GIT_SSH_KEY` nel file `.env` non esiste, il runner usa questa e lo scrive nel log.
+
 ---
 
 ### ▶️ Esecuzione manuale
@@ -125,6 +127,8 @@ To update:
 ```bash
 bash <(curl -fsSL -H 'Cache-Control: no-cache, no-store, must-revalidate' -H 'Pragma: no-cache' https://raw.githubusercontent.com/paspiz85/ansible-gitops/main/install.sh) -s
 ```
+
+The SSH key for git is generated in `~ansible/.ssh/id_ed25519_ansible_gitops`, i.e. in the actual home of the `ansible` user: `/var/lib/ansible-gitops` when the installer creates the user, its existing home otherwise (e.g. `/home/ansible`). If the key set in `GIT_SSH_KEY` in the `.env` file does not exist, the runner falls back to this one and logs it.
 
 ---
 
