@@ -1,6 +1,6 @@
 #!/bin/bash
 
-PROJECT_VERSION="1.0.1"
+PROJECT_VERSION="1.0.2"
 
 # ==========================
 # Configurazioni di default (modifica se vuoi)
@@ -93,7 +93,7 @@ sudo tee "${GITOPS_CONFIG_RUNNER}" >/dev/null <<EOF
 PROJECT_VERSION="${PROJECT_VERSION}"
 LOG_RETENTION_DAYS=14
 
-DEFAULT_GIT_SSH_KEY="${SERVICE_USER_HOME}/.ssh/${DEFAULT_GIT_SSH_KEY_NAME}"
+DEFAULT_GIT_SSH_KEY_NAME="${DEFAULT_GIT_SSH_KEY_NAME}"
 DEFAULT_GIT_BRANCH="${DEFAULT_GIT_BRANCH}"
 DEFAULT_PLAYBOOK="${DEFAULT_PLAYBOOK}"
 
@@ -102,6 +102,10 @@ GITOPS_LOG_DIR="${GITOPS_LOG_DIR}"
 GITOPS_CONFIG_DIR="${GITOPS_CONFIG_DIR}"
 GITOPS_VAULT_KEY_FILENAME="${GITOPS_VAULT_KEY_FILENAME}"
 SERVICE_USER="${SERVICE_USER}"
+# home reale dell'utente di servizio, letta a ogni esecuzione: un utente già esistente può avere
+# una home diversa da GITOPS_DATA_DIR, ed è lì che l'installatore genera la chiave SSH
+SERVICE_USER_HOME="\$(getent passwd "\$SERVICE_USER" | cut -d: -f6)"
+DEFAULT_GIT_SSH_KEY="\${SERVICE_USER_HOME}/.ssh/\${DEFAULT_GIT_SSH_KEY_NAME}"
 
 if [[ "\$EUID" -ne "\$(id -u "\$SERVICE_USER")" ]]; then
   if [[ "\$EUID" -eq 0 ]]; then
@@ -196,6 +200,16 @@ DEFAULT_REPO_DIR="\${GITOPS_DATA_DIR}/\$GITOPS_CONFIG_NAME"
 DEFAULT_REPO_DIR="\${DEFAULT_REPO_DIR%.env}"
 REPO_DIR="\${REPO_DIR:-\$DEFAULT_REPO_DIR}"
 GIT_SSH_KEY="\${GIT_SSH_KEY:-\$DEFAULT_GIT_SSH_KEY}"
+if [[ ! -f "\$GIT_SSH_KEY" ]]; then
+  # chiave indicata nel file .env assente: usa quella generata dall'installatore nella home dell'utente
+  if [[ "\$GIT_SSH_KEY" != "\$DEFAULT_GIT_SSH_KEY" && -f "\$DEFAULT_GIT_SSH_KEY" ]]; then
+    log "SSH key \${GIT_SSH_KEY} not found, using \${DEFAULT_GIT_SSH_KEY}"
+    GIT_SSH_KEY="\$DEFAULT_GIT_SSH_KEY"
+  else
+    log "SSH key not found: \${GIT_SSH_KEY}" >&2
+    exit 1
+  fi
+fi
 if [[ -z "\${GIT_URL}" ]]; then
   log "GIT_URL not defined" >&2
   exit 1
