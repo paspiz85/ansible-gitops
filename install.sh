@@ -1,6 +1,6 @@
 #!/bin/bash
 
-PROJECT_VERSION="1.0.2"
+PROJECT_VERSION="1.1.0"
 
 # ==========================
 # Configurazioni di default (modifica se vuoi)
@@ -219,6 +219,15 @@ INVENTORY="\${INVENTORY:-}"
 PLAYBOOK="\${PLAYBOOK:-\$DEFAULT_PLAYBOOK}"
 RUN_LOCAL=\${RUN_LOCAL:-false}
 NOTIFICATION_URL="\${NOTIFICATION_URL:-}"
+CONDITION="\${CONDITION:-}"
+
+# Condizione opzionale: se il comando fallisce l'ambiente viene saltato senza errori né notifiche.
+# Va valutata prima di clone e fetch: il repo locale resta indietro e le modifiche vengono
+# applicate alla prima esecuzione in cui la condizione è vera
+if [[ -n "\$CONDITION" ]] && ! bash -c "\$CONDITION"; then
+  log "condition not met, skipped"
+  exit 0
+fi
 
 # Configura il comando SSH usato da git: chiave dedicata, niente agent forwarding, accetta nuove chiavi host
 export GIT_SSH_COMMAND="ssh -i \${GIT_SSH_KEY} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
