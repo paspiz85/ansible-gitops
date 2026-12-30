@@ -54,6 +54,20 @@ sudo systemctl disable ansible-gitops.timer
 
 ---
 
+### 🚦 Esecuzione condizionata
+
+Nel file `.env` di un ambiente (`/etc/ansible-gitops/<nome>.env`) si può indicare in `CONDITION` un comando bash da eseguire prima di controllare il repository. Se il comando fallisce, l'ambiente viene saltato senza errori né notifiche e il log del servizio riporta `condition not met, skipped`.
+
+Esempio, per un host remoto che non è sempre acceso:
+
+```bash
+CONDITION="timeout 3 bash -c '</dev/tcp/192.168.1.10/22' 2>/dev/null"
+```
+
+Finché la condizione è falsa il repository locale non viene aggiornato: le modifiche restano in attesa e vengono applicate alla prima esecuzione in cui la condizione è vera. Il comando gira a ogni attivazione del timer e blocca gli ambienti successivi: deve terminare in fretta. Se l'host si spegne durante il playbook, l'esecuzione fallisce e non viene ripetuta fino alla modifica successiva.
+
+---
+
 ### 👤 Configurazione utente ansible su altre macchine
 
 Accedere alla macchina remota con un utente con privilegi amministrativi e creare l'utente con:
@@ -161,6 +175,20 @@ To disable automatic execution:
 ```bash
 sudo systemctl disable ansible-gitops.timer
 ```
+
+---
+
+### 🚦 Conditional execution
+
+In the `.env` file of an environment (`/etc/ansible-gitops/<name>.env`) you can set `CONDITION` to a bash command to run before checking the repository. If the command fails, the environment is skipped without errors or notifications and the service log reports `condition not met, skipped`.
+
+Example, for a remote host that is not always on:
+
+```bash
+CONDITION="timeout 3 bash -c '</dev/tcp/192.168.1.10/22' 2>/dev/null"
+```
+
+While the condition is false the local repository is not updated: changes stay pending and are applied on the first run in which the condition is true. The command runs every time the timer fires and blocks the environments that follow, so it must finish quickly. If the host shuts down while the playbook is running, the run fails and is not repeated until the next change.
 
 ---
 
